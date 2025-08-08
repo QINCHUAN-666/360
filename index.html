@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DJI 产品兼容性查询工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 0;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(30, 60, 114, 0.2);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px 20px;
+            text-align: center;
+            cursor: pointer;
+            background: white;
+            border: none;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            color: #666;
+            position: relative;
+        }
+
+        .tab:hover {
+            background: #f0f4f8;
+        }
+
+        .tab.active {
+            color: #2a5298;
+            font-weight: 500;
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: #2a5298;
+        }
+
+        .content {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            min-height: 400px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e6ed;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #2a5298;
+            box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1);
+        }
+
+        .autocomplete {
+            position: relative;
+        }
+
+        .autocomplete-items {
+            position: absolute;
+            border: 1px solid #e0e6ed;
+            border-top: none;
+            z-index: 99;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .autocomplete-items div {
+            padding: 10px 15px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .autocomplete-items div:hover {
+            background-color: #f0f4f8;
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f0f4f8;
+            border-radius: 8px;
+            border-left: 4px solid #2a5298;
+        }
+
+        .result h3 {
+            color: #2a5298;
+            margin-bottom: 10px;
+        }
+
+        .compatible {
+            color: #27ae60;
+            font-weight: 600;
+        }
+
+        .incompatible {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+
+        .note {
+            margin-top: 10px;
+            padding: 10px;
+            background: #fff;
+            border-radius: 5px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .bitrate-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .bitrate-table th,
+        .bitrate-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e6ed;
+        }
+.bitrate-table td .compatible {
+    color: #27ae60;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.bitrate-table td .incompatible {
+    color: #e74c3c;
+    font-size: 20px;
+    font-weight: bold;
+}
+        .bitrate-table th {
+            background: #f0f4f8;
+            font-weight: 600;
+            color: #2a5298;
+        }
+
+        .bitrate-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .resolution-group {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .resolution-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2a5298;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            background: #2a5298;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            background: #1e3c72;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(30, 60, 114, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Osmo 360 兼容性查询工具</h1>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('accessories')">配件兼容性</button>
+            <button class="tab" onclick="showTab('bitrate')">码率</button>
+            <button class="tab" onclick="showTab('charger')">Osmo 360 充电器兼容性</button>
+            <button class="tab" onclick="showTab('microphone')">Osmo 360 第三方麦克风兼容性</button>
+        </div>
+
+        <div class="content">
+            <!-- 配件兼容性 -->
+            <div id="accessories" class="tab-content active">
+                <div class="form-group">
+                    <label>选择产品：</label>
+                    <select id="productSelect" onchange="updateAccessories()">
+                        <option value="">请选择产品</option>
+                        <option value="osmo360">Osmo 360</option>
+                        <option value="osmoaction5pro">Osmo Action 5 Pro</option>
+                        <option value="osmoaction4">Osmo Action 4</option>
+                        <option value="osmoaction3">Osmo Action 3</option>
+                        <option value="djiaction2">DJI Action 2</option>
+                        <option value="osmoaction">Osmo Action</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>选择配件：</label>
+                    <div class="autocomplete">
+                        <input type="text" id="accessoryInput" placeholder="输入或选择配件名称" onkeyup="filterAccessories()">
+                        <div id="accessoryList" class="autocomplete-items" style="display: none;"></div>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="checkAccessoryCompatibility()">查询兼容性</button>
+
+                <div id="accessoryResult" class="result" style="display: none;">
+                    <h3>查询结果</h3>
+                    <div id="accessoryCompatibility"></div>
+                    <div id="accessoryNote" class="note"></div>
+                </div>
+            </div>
+
+<!-- 码率 -->
+<div id="bitrate" class="tab-content">
+    <div class="form-group">
+        <label>选择相机模式：</label>
+        <select id="cameraMode" onchange="updateBitrateMode()">
+            <option value="">请选择相机模式</option>
+            <option value="360">360°</option>
+            <option value="single">单镜头</option>
+        </select>
+    </div>
+
+    <div class="form-group" id="bitrateSubMode" style="display: none;">
+        <label>选择拍摄模式：</label>
+        <select id="subMode" onchange="showBitrate()">
+            <option value="">请选择模式</option>
+        </select>
+    </div>
+
+    <button class="btn" onclick="showBitrate()">查询码率</button>
+
+    <div id="bitrateResult" style="display: none; margin-top: 30px;"></div>
+</div>
+
+<!-- 充电器兼容性 -->
+<div id="charger" class="tab-content">
+    <div class="form-group">
+        <label>选择品牌：</label>
+        <select id="chargerBrand" onchange="updateChargerTypes()">
+            <option value="">请选择品牌</option>
+            <option value="DJI">DJI</option>
+            <option value="Apple">Apple</option>
+            <option value="华为">华为</option>
+            <option value="三星">三星</option>
+            <option value="OPPO">OPPO</option>
+            <option value="Vivo">Vivo</option>
+            <option value="小米">小米</option>
+            <option value="一加">一加</option>
+            <option value="荣耀">荣耀</option>
+            <option value="努比亚">努比亚</option>
+            <option value="绿联">绿联</option>
+            <option value="安克">安克</option>
+            <option value="倍思">倍思</option>
+            <option value="品胜">品胜</option>
+            <option value="罗马仕">罗马仕</option>
+            <option value="联想">联想</option>
+            <option value="戴尔">戴尔</option>
+            <option value="惠普">惠普</option>
+            <option value="飞利浦">飞利浦</option>
+            <option value="优者">优者</option>
+            <option value="华芯飞">华芯飞</option>
+        </select>
+    </div>
+    
+    <div class="form-group" id="chargerTypeGroup" style="display: none;">
+        <label>选择充电器类型：</label>
+        <select id="chargerType" onchange="updateChargerModels()">
+            <option value="">请选择类型</option>
+        </select>
+    </div>
+    
+    <div class="form-group" id="chargerModelGroup" style="display: none;">
+        <label>选择型号：</label>
+        <select id="chargerModel">
+            <option value="">请选择型号</option>
+        </select>
+    </div>
+    
+    <button class="btn" onclick="checkChargerCompatibility()">查询兼容性</button>
+    
+    <div id="chargerResult" class="result" style="display: none;">
+        <h3>查询结果</h3>
+        <div id="chargerCompatibility"></div>
+        <div id="chargerNote" class="note"></div>
+    </div>
+</div>
+
+<!-- 第三方麦克风兼容性 -->
+<div id="microphone" class="tab-content">
+    <div class="form-group">
+        <label>选择品牌：</label>
+        <select id="micBrand" onchange="updateMicModels()">
+            <option value="">请选择品牌</option>
+            <option value="塞纳">塞纳</option>
+            <option value="维迈通">维迈通</option>
+            <option value="apple">apple</option>
+            <option value="sena">sena</option>
+            <option value="cardo">cardo</option>
+        </select>
+    </div>
+    
+    <div class="form-group" id="micModelGroup" style="display: none;">
+        <label>选择型号：</label>
+        <select id="micModel">
+            <option value="">请选择型号</option>
+        </select>
+    </div>
+    
+    <button class="btn" onclick="checkMicCompatibility()">查询兼容性</button>
+    
+    <div id="micResult" class="result" style="display: none;">
+        <h3>查询结果</h3>
+        <div id="micCompatibility"></div>
+        <div id="micNote" class="note" style="margin-top: 20px;">
+            <strong>兼容情况：</strong>大多数蓝牙耳机可以兼容绝大多数带蓝牙功能的设备，即只要有蓝牙功能的耳机都可以与 Osmo 360 进行连接。是否能实现语音功能，建议您连接后进行测试。<br><br>
+            <strong>通信距离：</strong>蓝牙耳机理论通信距离为10米左右。不支持头盔蓝牙对讲机（组网）功能
+        </div>
+    </div>
+</div>
+
+    <script>
+        const accessoriesData = {
+'Osmo 360 续航延长杆': { osmo360: true, osmoaction5pro: false, osmoaction4: false, osmoaction3: false, djiaction2: false, osmoaction: false },
+'Osmo 摩托车紧固支架': { osmo360: true, osmoaction5pro: false, osmoaction4: false, osmoaction3: false, djiaction2: false, osmoaction: false },
+'Osmo 自行车多功能圆管支架套件': { osmo360: true, osmoaction5pro: false, osmoaction4: false, osmoaction3: false, djiaction2: false, osmoaction: false },
+'Osmo 可调节快拆转接件': { osmo360: true, osmoaction5pro: false, osmoaction4: false, osmoaction3: false, djiaction2: false, osmoaction: false },
+'Osmo 360 透明镜头保护镜': { osmo360: true, osmoaction5pro: false, osmoaction4: false, osmoaction3: false, djiaction2: false, osmoaction: false },
+'Osmo 挂脖支架 Max': { osmo360: true, osmoaction5pro: true, osmoaction4: true, osmoaction3: true, djiaction2: false, osmoaction: false },
+'Osmo 头盔第三视角套件': { osmo360: true, osmoaction5pro: false, osmoaction4: false, osmoaction3: false, djiaction2: false, osmoaction: false },
+'Osmo 70厘米隐形自拍杆': { osmo360: true, osmoaction5pro: false, osmoaction4: false, osmoaction3: false, djiaction2: false, osmoaction: false },
+'Osmo 1米高强度碳纤维隐形自拍杆': { osmo360: true, osmoaction5pro: false, osmoaction4: false, osmoaction3: false, djiaction2: false, osmoaction: false },
+'Osmo 1.2米隐形自拍杆套件': { osmo360: true, osmoaction5pro: false, osmoaction4: false, osmoaction3: false, djiaction2: false, osmoaction: false },
+'Osmo 1.6米三脚架自拍杆': { osmo360: true, osmoaction5pro: false, osmoaction4: false, osmoaction3: false, djiaction2: false, osmoaction: false },
+'Osmo 2.5米超长碳纤维自拍杆': { osmo360: true, osmoaction5pro: false, osmoaction4: false, osmoaction3: false, djiaction2: false, osmoaction: false },
+'Osmo 双头紧固夹': { osmo360: true, osmoaction5pro: false, osmoaction4: false, osmoaction3: false, djiaction2: false, osmoaction: false },
+'Osmo 自行车多功能一体把支架套件': { osmo360: true, osmoaction5pro: false, osmoaction4: false, osmoaction3: false, djiaction2: false, osmoaction: false },
+'Osmo 自行车多功能分体把支架套件': { osmo360: true, osmoaction5pro: false, osmoaction4: false, osmoaction3: false, djiaction2: false, osmoaction: false },
+'Osmo 时空凝固旋转手柄': { osmo360: true, osmoaction5pro: false, osmoaction4: false, osmoaction3: false, djiaction2: false, osmoaction: false },
+'Osmo 360 收纳包': { osmo360: true, osmoaction5pro: false, osmoaction4: false, osmoaction3: false, djiaction2: false, osmoaction: false },
+'Osmo 360 自拍杆固定夹': { osmo360: true, osmoaction5pro: false, osmoaction4: false, osmoaction3: false, djiaction2: false, osmoaction: false },
+'Osmo 360 自行车车尾套件': { osmo360: true, osmoaction5pro: false, osmoaction4: false, osmoaction3: false, djiaction2: false, osmoaction: false },
+'Osmo Action 增广镜': { osmo360: false },
+'Osmo Action 多功能充电手柄': { osmo360: false },
+'Osmo Action 多功能电池收纳盒 2': { osmo360: true },
+'Osmo Action 冷靴拓展套件': { osmo360: false },
+'Osmo 头盔下巴固定夹': { osmo360: false },
+'Osmo 柔性支架': { osmo360: false },
+'Osmo Action 耐寒增强续航电池（1950 mAh）': { osmo360: true },
+'DJI Mic 2': { osmo360: true },
+'DJI Mic': { osmo360: true },
+'DJI Mic Mini': { osmo360: true },
+'DJI 漂浮手把': { osmo360: false },
+'Osmo Action 漂浮块': { osmo360: false },
+'DJI Action 2 磁吸球头组件': { osmo360: false },
+'DJI Action 2 磁吸转接件': { osmo360: false },
+'Osmo Action 全能安装套装': { osmo360: false },
+'大疆迷你小背包': { osmo360: true },
+'DJI 单肩小挎包': { osmo360: true },
+'DJI 30W USB-C 充电器': { osmo360: true },
+'DJI Action 2 前屏拓展模块': { osmo360: false },
+'DJI Action 2 续航模块': { osmo360: false },
+'DJI Action 2 磁吸保护框': { osmo360: false },
+'DJI Action 2 蓝牙遥控延长杆': { osmo360: false },
+'DJI Action 2 防水壳': { osmo360: false },
+'DJI Action 2 微距镜': { osmo360: false },
+'DJI Action 2 磁吸头带': { osmo360: false },
+'Osmo Action 电池': { osmo360: false },
+'Osmo Action ND 滤镜套装': { osmo360: false },
+'Osmo Action 镜头保护镜': { osmo360: false },
+'Osmo Action 耐寒长续航电池': { osmo360: true },
+'Osmo Action 横竖拍保护框': { osmo360: false },
+'Osmo Action 快拆转接件': { osmo360: true },
+'Osmo Action 3 镜头保护胶套': { osmo360: false },
+'Osmo Action 多功能电池收纳盒': { osmo360: true },
+'Osmo Action 60 米防水壳': { osmo360: false },
+'Osmo Action 粘接底座套件': { osmo360: false },
+'Osmo Action 3 镜头保护盖': { osmo360: false },
+'Osmo Action 1.5 米延长杆套件': { osmo360: true },
+'Osmo 磁吸球头组件': { osmo360: false },
+'Osmo Action 车载吸盘': { osmo360: false },
+'Osmo Action 头盔下巴配件': { osmo360: false },
+'Osmo Action 冲浪保险贴': { osmo360: false },
+'Osmo Action 骑行胸带': { osmo360: false },
+'Osmo Action 车把夹': { osmo360: false },
+'Osmo 锁紧螺杆': { osmo360: true },
+'Osmo Action 延长杆': { osmo360: true },
+'CYNOVA Osmo Action 充电音频转接件': { osmo360: false },
+'Osmo 肩带支架': { osmo360: false },
+'Osmo Action 挂脖支架': { osmo360: false },
+'Osmo Action ND 镜套装': { osmo360: false },
+'Osmo Action 冲浪保险贴套件': { osmo360: false },
+'Osmo Action 车座支架': { osmo360: false },
+'Osmo Action 曲面粘接底座套件': { osmo360: false },
+'Osmo Action 迷你延长杆': { osmo360: false },
+'Osmo Action 360° 腕带': { osmo360: false },
+'Osmo Action 迷你车把夹': { osmo360: false },
+'Osmo Action 嘴咬式固定座': { osmo360: false },
+'Osmo Action GPS 蓝牙遥控器': { osmo360: true },
+'Osmo Action 公路车配件套件': { osmo360: false },
+'Osmo Action 遮光罩': { osmo360: false },
+'Osmo Action 快拆转接件（短款）': { osmo360: true },
+'Osmo Action 4 玻璃镜头保护盖': { osmo360: false },
+'Osmo Action 3.5 毫米音频拓展配件': { osmo360: false },
+'Osmo Action 收纳包': { osmo360: false },
+'Osmo Action 4 机身保护贴纸': { osmo360: false }
+        };
+
+
+const bitrateData = {
+    '360': {
+        '全景视频': {
+            '8K (7680 × 3840)': [
+                { fps: 24, standard: 130, high: 160 },
+                { fps: 25, standard: 130, high: 160 },
+                { fps: 30, standard: 140, high: 170 },
+                { fps: 48, standard: 170, high: 170 },
+                { fps: 50, standard: 170, high: 170 }
+            ],
+            '6K (6000 × 3000)': [
+                { fps: 24, standard: 70, high: 120 },
+                { fps: 25, standard: 70, high: 120 },
+                { fps: 30, standard: 80, high: 130 },
+                { fps: 48, standard: 130, high: 160 },
+                { fps: 50, standard: 130, high: 160 },
+                { fps: 60, standard: 140, high: 170 }
+            ],
+            '4K (3840 × 1920)': [
+                { fps: 100, standard: 120, high: 150 }
+            ]
+        },
+        '全景-自拍模式': {
+            '4K (3840 × 3840)': [
+                { fps: 25, standard: 90, high: 120 },
+                { fps: 30, standard: 100, high: 130 },
+                { fps: 50, standard: 120, high: 150 },
+                { fps: 60, standard: 140, high: 170 }
+            ],
+            '2.7K (2688 × 2688)': [
+                { fps: 25, standard: 60, high: 90 },
+                { fps: 30, standard: 70, high: 100 },
+                { fps: 50, standard: 80, high: 110 },
+                { fps: 60, standard: 100, high: 130 }
+            ],
+            '1080p (1920 × 1920)': [
+                { fps: 100, standard: 100, high: 130 },
+                { fps: 120, standard: 110, high: 140 },
+                { fps: 240, standard: 120, high: 150 }
+            ],
+            '4K (3840 × 960)': [
+                { fps: 240, standard: 120, high: 150 }
+            ],
+            '6K (6000 × 1500)': [
+                { fps: 100, standard: 130, high: 160 },
+                { fps: 120, standard: 140, high: 170 }
+            ]
+        },
+        '全景-延时摄影': {
+            '运动延时 8K': [
+                { fps: 25, standard: 170, high: 170 },
+                { fps: 30, standard: 170, high: 170 }
+            ],
+            '静止延时 8K': [
+                { fps: 25, standard: 170, high: 170 },
+                { fps: 30, standard: 170, high: 170 }
+            ]
+        }
+    },
+    'single': {
+        '单镜头-视频': {
+            '2.7K（16:9）2688 × 1512': [
+                { fps: 25, standard: 30, high: 50 },
+                { fps: 30, standard: 35, high: 50 },
+                { fps: 50, standard: 40, high: 80 },
+                { fps: 60, standard: 45, high: 80 }
+            ],
+            '2.7K（4:3）2688 × 2016': [
+                { fps: 25, standard: 35, high: 60 },
+                { fps: 30, standard: 40, high: 60 },
+                { fps: 50, standard: 45, high: 90 },
+                { fps: 60, standard: 50, high: 90 }
+            ],
+            '4K（16:9）3840 × 2160': [
+                { fps: 25, standard: 50, high: 90 },
+                { fps: 30, standard: 55, high: 90 },
+                { fps: 50, standard: 65, high: 110 },
+                { fps: 60, standard: 75, high: 110 }
+            ],
+            '4K（4:3）3840 × 2880': [
+                { fps: 25, standard: 50, high: 110 },
+                { fps: 30, standard: 60, high: 110 },
+                { fps: 50, standard: 70, high: 120 },
+                { fps: 60, standard: 80, high: 120 }
+            ],
+            '5K（16:9）5120 × 2880': [
+                { fps: 25, standard: 60, high: 120 },
+                { fps: 30, standard: 65, high: 120 },
+                { fps: 50, standard: 75, high: 120 },
+                { fps: 60, standard: 85, high: 120 }
+            ],
+            '5K（4:3）5120 × 3840': [
+                { fps: 25, standard: 65, high: 120 },
+                { fps: 30, standard: 70, high: 120 },
+                { fps: 50, standard: 80, high: 100 },
+                { fps: 60, standard: 90, high: 100 }
+            ]
+        },
+        '单镜头-极广角视频': {
+            '2.7K（16:9）2688 × 1512': [
+                { fps: 25, standard: 30, high: 50 },
+                { fps: 30, standard: 35, high: 50 },
+                { fps: 50, standard: 40, high: 80 },
+                { fps: 60, standard: 45, high: 80 },
+                { fps: 100, standard: 55, high: 110 },
+                { fps: 120, standard: 65, high: 110 }
+            ],
+            '2.7K（4:3）2688 × 2016': [
+                { fps: 25, standard: 50, high: 90 },
+                { fps: 30, standard: 55, high: 90 },
+                { fps: 50, standard: 65, high: 110 },
+                { fps: 60, standard: 75, high: 110 },
+                { fps: 100, standard: 60, high: 120 },
+                { fps: 120, standard: 70, high: 120 }
+            ],
+            '4K（16:9）3840 × 2160': [
+                { fps: 25, standard: 50, high: 90 },
+                { fps: 30, standard: 55, high: 90 },
+                { fps: 50, standard: 65, high: 110 },
+                { fps: 60, standard: 75, high: 110 },
+                { fps: 100, standard: 85, high: 120 },
+                { fps: 120, standard: 95, high: 120 }
+            ],
+            '4K（4:3）3840 × 2880': [
+                { fps: 25, standard: 50, high: 110 },
+                { fps: 30, standard: 60, high: 110 },
+                { fps: 50, standard: 70, high: 120 },
+                { fps: 60, standard: 80, high: 120 },
+                { fps: 100, standard: 90, high: 120 },
+                { fps: 120, standard: 100, high: 120 }
+            ]
+        }
+    }
+};
+
+
+
+const chargerData = {'DJI': {
+  types: {
+    'DJI充电器': [
+      { model: 'DJI-100W', compatible: true, note: '' },
+      { model: 'PD-65CN-BYD', compatible: true, note: '' },
+      { model: 'PD-65CN-OLT', compatible: true, note: '' },
+      { model: 'PC-30CN', compatible: true, note: '' },
+      { model: 'QC24-CN', compatible: true, note: '' },
+      { model: 'QC18-US', compatible: false, note: '设备显示快充慢充来回跳动' },
+      { model: 'QC18-CN', compatible: false, note: '设备显示快充慢充来回跳动' }
+    ],
+    '户外电源': [
+      { model: 'DY301', compatible: true, note: '' },
+      { model: 'DY201', compatible: true, note: '' }
+    ]
+  }
+},
+'Apple': {
+  types: {
+    '手机充电器': [
+      { model: 'A2244', compatible: true, note: '' }
+    ],
+    'ノートPC用電源アダプター': [
+      { model: 'A2452', compatible: true, note: '' },
+      { model: 'A1947', compatible: true, note: '' }
+    ]
+  }
+},
+'华为': {
+  types: {
+    '手机充电器': [
+      { model: 'HW-200500C00', compatible: true, note: '' },
+      { model: 'HW-200440C00', compatible: true, note: '' },
+      { model: 'P0009', compatible: true, note: '' },
+      { model: 'HW-200200CP1', compatible: true, note: '' },
+      { model: 'HW-100400C01', compatible: true, note: '' },
+      { model: 'HW-059200CHQ', compatible: false, note: '设备偶尔不显示快充模式' },
+      { model: 'P0003', compatible: true, note: '' },
+      { model: 'P0005', compatible: true, note: '' }
+    ],
+    'ノートPC用電源アダプター': [
+      { model: 'HW-200450CP0', compatible: true, note: '' }
+    ],
+    '车载充电器': [
+      { model: 'P0006', compatible: true, note: '' },
+      { model: 'P0015', compatible: true, note: '' },
+      { model: 'P0014', compatible: true, note: '' }
+    ],
+    '移动电源': [
+      { model: 'P0008', compatible: true, note: '' },
+      { model: 'P0001', compatible: true, note: '' }
+    ]
+  }
+},
+'三星': {
+  types: {
+    '手机充电器': [
+      { model: 'EP-T6530', compatible: true, note: '' },
+      { model: 'EP-TA845', compatible: true, note: '' },
+      { model: 'EP-TA800', compatible: true, note: '' },
+      { model: 'EP-TA200', compatible: true, note: '' }
+    ]
+  }
+},
+'OPPO': {
+  types: {
+    '手机充电器': [
+      { model: 'VCBAUACH', compatible: true, note: '' },
+      { model: 'VCBAJACH', compatible: true, note: '' },
+      { model: 'VCB8HBCH', compatible: true, note: '' },
+      { model: 'VCB8JACH', compatible: true, note: '' },
+      { model: 'VCB7CACH', compatible: true, note: '' },
+      { model: 'VCA7JCCH', compatible: true, note: '' },
+      { model: 'VCA5JACH', compatible: true, note: '' },
+      { model: 'VC56HBCH', compatible: true, note: '' }
+    ]
+  }
+},
+'Vivo': {
+  types: {
+    '手机充电器': [
+      { model: 'V12060L0B0-CN', compatible: true, note: '' },
+      { model: 'V200100LB0B0-CN', compatible: true, note: '' },
+      { model: 'V8060L0A2-CN', compatible: true, note: '' },
+      { model: 'V6660L0B0-CN', compatible: true, note: '' },
+      { model: 'V5550L0A0-CN', compatible: true, note: '' },
+      { model: 'V3030A-CN', compatible: true, note: '' },
+      { model: 'V3330L0A0-CN', compatible: true, note: '' },
+      { model: 'BK-T-01Q', compatible: false, note: '偶尔不显示快充模式' }
+    ]
+  }
+},
+'小米': {
+  types: {
+    '手机充电器': [
+      { model: 'MDY-14-EU', compatible: false, note: 'A口测试数据，不提示快充' },
+      { model: 'MDY-13-ET', compatible: true, note: '' },
+      { model: 'A07ZM', compatible: false, note: 'A口不显示快充' },
+      { model: 'AD651P', compatible: true, note: '' },
+      { model: 'AD652G', compatible: false, note: 'A口，设备显示快充和慢充来回跳动' },
+      { model: 'MDY-11-EX', compatible: true, note: '' },
+      { model: 'MDY-10-EH', compatible: true, note: '' }
+    ],
+    '车载充电器': [
+      { model: 'CC02CZM', compatible: true, note: '' }
+    ],
+    '移动电源': [
+      { model: 'PB1022ZM', compatible: true, note: '' },
+      { model: 'PB100DZM', compatible: true, note: '' }
+    ]
+  }
+},
+'一加': {
+  types: {
+    '手机充电器': [
+      { model: 'VCK8HACH', compatible: true, note: '' },
+      { model: 'WC065A11JH', compatible: true, note: '' }
+    ]
+  }
+},
+'荣耀': {
+  types: {
+    '手机充电器': [
+      { model: 'HN-200675CP0', compatible: true, note: '' },
+      { model: 'HN-200500C01', compatible: false, note: '偶尔不显示快充模式' },
+      { model: 'HN-200500CP0', compatible: true, note: '' },
+      { model: 'HN-110600C02', compatible: true, note: '' },
+      { model: 'HN-110600CP0', compatible: false, note: 'C口无法充电' },
+      { model: 'HW-100225C00', compatible: true, note: '' }
+    ]
+  }
+},
+'努比亚': {
+  types: {
+    '手机充电器': [
+      { model: 'PA0202', compatible: true, note: '' },
+      { model: 'NB-A1150A-USBA-C', compatible: true, note: '' },
+      { model: 'NB-A930A-USB-1', compatible: true, note: '' }
+    ]
+  }
+},
+'绿联': {
+  types: {
+    '手机充电器': [
+      { model: 'CD226', compatible: true, note: '' },
+      { model: 'CD270 100W智充魔盒', compatible: false, note: 'A口快充、慢充来回跳动' },
+      { model: 'CD271', compatible: true, note: '' },
+      { model: 'CD289', compatible: true, note: '' },
+      { model: 'CD275', compatible: false, note: 'A口快充、慢充来回跳动' },
+      { model: 'CD127', compatible: true, note: '' },
+      { model: 'CD137', compatible: true, note: '' },
+      { model: 'CD327', compatible: true, note: '' },
+      { model: 'CD244', compatible: false, note: '设备显示快充和慢充来回跳动' },
+      { model: 'CD261', compatible: true, note: '' },
+      { model: 'CD344', compatible: false, note: 'A口快充、慢充来回跳动' }
+    ],
+    '移动电源': [
+      { model: 'PB504', compatible: false, note: 'A口充电不稳定，设备显示快充和慢充来回跳动' }
+    ]
+  }
+},
+'安克': {
+  types: {
+    '手机充电器': [
+      { model: 'A2340', compatible: true, note: '' },
+      { model: 'A2148', compatible: true, note: '' },
+      { model: 'A2678', compatible: true, note: '插拔时发现一次充电屏幕不显示，实际有功率输出，插拔后屏幕恢复正常，复测时没出现类似情况' },
+      { model: 'A2332', compatible: true, note: '' }
+    ],
+    '移动电源': [
+      { model: 'A1287', compatible: false, note: 'A口充电不稳定，设备显示快充和慢充来回跳动' }
+    ]
+  }
+},
+'倍思': {
+  types: {
+    '手机充电器': [
+      { model: 'CCGAN130CC', compatible: true, note: '' },
+      { model: 'CCGAN120C', compatible: true, note: '' },
+      { model: 'CCGAN100UC', compatible: true, note: '' },
+      { model: 'CCGAN67CC3', compatible: true, note: '' },
+      { model: 'CCGAN160CC', compatible: true, note: '' },
+      { model: 'CCGAN65C5', compatible: true, note: '' },
+      { model: 'BS-CH907', compatible: true, note: '' },
+      { model: 'CCXFK20C', compatible: true, note: '' },
+      { model: 'CCGAN100-2ACC', compatible: true, note: '' }
+    ],
+    '移动电源': [
+      { model: 'PPADM2-10', compatible: true, note: '' }
+    ]
+  }
+},
+'品胜': {
+  types: {
+    '手机充电器': [
+      { model: 'TS-C151', compatible: false, note: 'A口快充、慢充来回跳动' },
+      { model: 'TS-C146', compatible: true, note: '' },
+      { model: 'TS-C137', compatible: true, note: '' },
+      { model: 'RY01520W1C1AC', compatible: true, note: '插拔时发现一次充电屏幕不显示，实际有功率输出，插拔后屏幕恢复正常，复测时没出现类似情况' },
+      { model: 'TS-C148', compatible: false, note: 'A口快充、慢充来回跳动' },
+      { model: 'KF24', compatible: true, note: '' },
+      { model: 'KF25', compatible: true, note: '' },
+      { model: 'GA65-R20', compatible: true, note: '' }
+    ],
+    '移动电源': [
+      { model: 'TS-D337', compatible: false, note: 'A口插拔时偶尔会出现快充，随后快充标识消失' },
+      { model: 'LS-DY221', compatible: false, note: '自带C线：7.74V 2.89A 22.46W 过一段时间设备才显示快充' }
+    ]
+  }
+},
+'罗马仕': {
+  types: {
+    '手机充电器': [
+      { model: 'AC20C', compatible: true, note: '' }
+    ],
+    '移动电源': [
+      { model: 'PPH80-611', compatible: true, note: '' },
+      { model: 'PAC20-392', compatible: true, note: '' }
+    ]
+  }
+},
+'联想': {
+  types: {
+    'ノートPC用電源アダプター': [
+      { model: 'YG130G', compatible: true, note: '' },
+      { model: 'ADL100YLC3A', compatible: true, note: '' },
+      { model: 'ADLX65YLC3D', compatible: true, note: '' }
+    ]
+  }
+},
+'戴尔': {
+  types: {
+    'ノートPC用電源アダプター': [
+      { model: 'DA130PM200', compatible: true, note: '' },
+      { model: 'LA65NM190', compatible: true, note: '' },
+      { model: 'T-20000065', compatible: true, note: '' }
+    ]
+  }
+},
+'惠普': {
+  types: {
+    'ノートPC用電源アダプター': [
+      { model: 'TPN-DA20', compatible: true, note: '' },
+      { model: 'TPN-LA22', compatible: true, note: '' }
+    ]
+  }
+},
+'飞利浦': {
+  types: {
+    '移动电源': [
+      { model: 'DLP2113U/93', compatible: true, note: '' }
+    ]
+  }
+},
+'优者': {
+  types: {
+    '移动电源': [
+      { model: '小方充电宝', compatible: true, note: '' }
+    ]
+  }
+},
+'华芯飞': {
+  types: {
+    '移动电源': [
+      { model: 'DX467', compatible: true, note: '' }
+    ]
+  }
+}
+};
+
+
+const microphoneData = {
+    osmo360: {
+        brands: {
+            '塞纳': [
+                { model: 'SENA 50s', compatible: true, note: '' }
+            ],
+            '维迈通': [
+                { model: 'VIMOTO V10X', compatible: true, note: '' }
+            ],
+            'apple': [
+                { model: 'airpods 3代', compatible: true, note: '' },
+                { model: 'airpodspro 2代', compatible: true, note: '' }
+            ],
+            'sena': [
+                { model: 'ST1', compatible: true, note: '' }
+            ],
+            'cardo': [
+                { model: 'PT DEGE', compatible: true, note: '' }
+            ]
+        }
+    }
+};
+
+
+        function showTab(tabName) {
+            const tabs = document.querySelectorAll('.tab');
+            const contents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            contents.forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+
+        function updateAccessories() {
+            const accessoryInput = document.getElementById('accessoryInput');
+            accessoryInput.value = '';
+            document.getElementById('accessoryResult').style.display = 'none';
+        }
+
+
+        function filterAccessories() {
+            const input = document.getElementById('accessoryInput');
+            const filter = input.value.toLowerCase();
+            const list = document.getElementById('accessoryList');
+            
+            if (filter.length === 0) {
+                list.style.display = 'none';
+                return;
+            }
+            
+            list.innerHTML = '';
+            list.style.display = 'block';
+            
+            Object.keys(accessoriesData).forEach(accessory => {
+                if (accessory.toLowerCase().includes(filter)) {
+                    const div = document.createElement('div');
+                    div.textContent = accessory;
+                    div.onclick = function() {
+                        input.value = accessory;
+                        list.style.display = 'none';
+                    };
+                    list.appendChild(div);
+                }
+            });
+            
+            if (list.children.length === 0) {
+                list.style.display = 'none';
+            }
+        }
+
+
+        function checkAccessoryCompatibility() {
+            const product = document.getElementById('productSelect').value;
+            const accessory = document.getElementById('accessoryInput').value;
+            const resultDiv = document.getElementById('accessoryResult');
+            const compatibilityDiv = document.getElementById('accessoryCompatibility');
+            const noteDiv = document.getElementById('accessoryNote');
+            
+            if (!product || !accessory) {
+                alert('请选择产品和配件');
+                return;
+            }
+            
+            const productName = document.getElementById('productSelect').options[document.getElementById('productSelect').selectedIndex].text;
+            const isCompatible = accessoriesData[accessory] && accessoriesData[accessory][product];
+            
+compatibilityDiv.innerHTML = `
+    <p><strong>兼容性：</strong><span class="${isCompatible ? 'compatible' : 'incompatible'}">${isCompatible ? '兼容' : '不兼容'}</span></p>
+`;
+
+
+const selfieStickAccessories = [
+    'Osmo 70厘米隐形自拍杆',
+    'Osmo 1米高强度碳纤维隐形自拍杆',
+    'Osmo 1.2米隐形自拍杆套件',
+    'Osmo 1.6米三脚架自拍杆',
+    'Osmo 2.5米超长碳纤维自拍杆'
+];
+
+
+if (selfieStickAccessories.includes(accessory)) {
+    noteDiv.innerHTML = '<strong style="color: #ff6b00;">注意：需安装Osmo 可调节快拆转接件，才能适配</strong>';
+} else {
+    noteDiv.textContent = isCompatible ? 
+        '该配件与所选产品完全兼容，可以正常使用。' : 
+        '该配件与所选产品不兼容';
+}
+            
+            resultDiv.style.display = 'block';
+        }
+
+
+
+function updateBitrateMode() {
+    const mode = document.getElementById('cameraMode').value;
+    const subModeDiv = document.getElementById('bitrateSubMode');
+    const subModeSelect = document.getElementById('subMode');
+    
+
+    document.getElementById('bitrateResult').style.display = 'none';
+    
+    if (mode === '360') {
+
+        subModeDiv.style.display = 'block';
+        subModeSelect.innerHTML = '<option value="">请选择模式</option>';
+        
+
+        Object.keys(bitrateData['360']).forEach(subMode => {
+            const option = document.createElement('option');
+            option.value = subMode;
+            option.textContent = subMode;
+            subModeSelect.appendChild(option);
+        });
+    } else if (mode === 'single') {
+
+        subModeDiv.style.display = 'block';
+        subModeSelect.innerHTML = '<option value="">请选择模式</option>';
+        
+
+        Object.keys(bitrateData['single']).forEach(subMode => {
+            const option = document.createElement('option');
+            option.value = subMode;
+            option.textContent = subMode;
+            subModeSelect.appendChild(option);
+        });
+    } else {
+
+        subModeDiv.style.display = 'none';
+    }
+}
+
+
+        function updateBitrateResolution() {
+            const mode = document.getElementById('cameraMode').value;
+            const subMode = document.getElementById('subMode').value;
+subModeDiv.style.display = 'none';
+            document.getElementById('bitrateResult').style.display = 'none';
+            
+            let resolutions = [];
+            
+            if (mode === '360' && subMode && bitrateData['360'][subMode]) {
+                resolutions = Object.keys(bitrateData['360'][subMode]);
+            } else if (mode === 'single' && bitrateData['single']['单镜头']) {
+                resolutions = Object.keys(bitrateData['single']['单镜头']);
+            }
+            
+            resolutions.forEach(resolution => {
+                const option = document.createElement('option');
+                option.value = resolution;
+                option.textContent = resolution;
+                resolutionSelect.appendChild(option);
+            });
+        }
+
+
+function showBitrate() {
+    const mode = document.getElementById('cameraMode').value;
+    const subMode = document.getElementById('subMode').value;
+    const resultDiv = document.getElementById('bitrateResult');
+    
+    if (!mode) {
+        alert('请选择相机模式');
+        return;
+    }
+    
+    if (!subMode) {
+        alert('请选择拍摄模式');
+        return;
+    }
+    
+    resultDiv.style.display = 'block';
+    resultDiv.innerHTML = '';
+    
+    let data = {};
+    if (mode === '360') {
+        data = bitrateData['360'][subMode] || {};
+    } else if (mode === 'single') {
+        data = bitrateData['single'][subMode] || {};
+    }
+    
+
+    const title = document.createElement('h3');
+    title.style.color = '#2a5298';
+    title.style.marginBottom = '20px';
+    title.textContent = `${mode === '360' ? '360°模式' : '单镜头模式'} - ${subMode}`;
+    resultDiv.appendChild(title);
+    
+
+    const table = document.createElement('table');
+    table.className = 'bitrate-table';
+    
+
+    const thead = document.createElement('thead');
+    thead.innerHTML = `
+        <tr>
+            <th>分辨率</th>
+            <th>帧率 (fps)</th>
+            <th>标准码率 (Mbps)</th>
+            <th>高码率 (Mbps)</th>
+        </tr>
+    `;
+    table.appendChild(thead);
+    
+
+    const tbody = document.createElement('tbody');
+    
+    for (const resolution in data) {
+        const resolutionData = data[resolution];
+        resolutionData.forEach((item, index) => {
+            const row = document.createElement('tr');
+            if (index === 0) {
+
+                row.innerHTML = `
+                    <td rowspan="${resolutionData.length}" style="font-weight: 500; vertical-align: middle;">${resolution}</td>
+                    <td>${item.fps}</td>
+                    <td>${item.standard}</td>
+                    <td>${item.high}</td>
+                `;
+            } else {
+
+                row.innerHTML = `
+                    <td>${item.fps}</td>
+                    <td>${item.standard}</td>
+                    <td>${item.high}</td>
+                `;
+            }
+            tbody.appendChild(row);
+        });
+    }
+    
+    table.appendChild(tbody);
+    resultDiv.appendChild(table);
+    
+
+    const note = document.createElement('div');
+    note.className = 'note';
+    note.style.marginTop = '20px';
+    note.innerHTML = '<strong>说明：</strong>XXX';
+    resultDiv.appendChild(note);
+}
+
+        function checkBitrate() {
+            const mode = document.getElementById('cameraMode').value;
+            const subMode = document.getElementById('subMode').value;
+            const resolution = document.getElementById('bitrateResolution').value;
+            const resultDiv = document.getElementById('bitrateResult');
+            const bitrateValueDiv = document.getElementById('bitrateValue');
+            const bitrateNoteDiv = document.getElementById('bitrateNote');
+            
+            if (!mode || !resolution) {
+                alert('请选择完整的参数');
+                return;
+            }
+            
+            if (mode === '360' && !subMode) {
+                alert('请选择子模式');
+                return;
+            }
+            
+            resultDiv.style.display = 'block';
+            
+            let bitrate = '';
+            
+            if (mode === '360' && bitrateData['360'][subMode] && bitrateData['360'][subMode][resolution]) {
+                bitrate = bitrateData['360'][subMode][resolution];
+            } else if (mode === 'single' && bitrateData['single']['单镜头'][resolution]) {
+                bitrate = bitrateData['single']['单镜头'][resolution];
+            }
+            
+            if (bitrate) {
+                bitrateValueDiv.innerHTML = `<strong>码率：</strong>${bitrate}`;
+                bitrateNoteDiv.textContent = '该码率为最大码率值，实际码率可能会根据场景复杂度有所变化。';
+            } else {
+                bitrateValueDiv.innerHTML = '<strong>未找到对应的码率信息</strong>';
+                bitrateNoteDiv.textContent = '请检查选择的参数是否正确。';
+            }
+        }
+
+function showChargerInfo() {
+    const product = document.getElementById('chargerProduct').value;
+    const resultDiv = document.getElementById('chargerResult');
+    const infoDiv = document.getElementById('chargerInfo');
+    
+    if (!product) {
+        alert('请选择产品');
+        return;
+    }
+    
+    const data = chargerData[product];
+    
+    if (data) {
+        resultDiv.style.display = 'block';
+        
+        let html = `<p>${data.info}</p>`;
+        html += '<p><strong>推荐充电器：</strong></p><ul>';
+        
+        data.compatible.forEach(charger => {
+            html += `<li>${charger}</li>`;
+        });
+        html += '</ul>';
+        
+        infoDiv.innerHTML = html;
+    } else {
+        alert('未找到该产品的充电器信息');
+    }
+}
+
+function updateChargerTypes() {
+    const brand = document.getElementById('chargerBrand').value;
+    const typeGroup = document.getElementById('chargerTypeGroup');
+    const typeSelect = document.getElementById('chargerType');
+    const modelGroup = document.getElementById('chargerModelGroup');
+    
+
+    typeSelect.innerHTML = '<option value="">请选择类型</option>';
+    modelGroup.style.display = 'none';
+    document.getElementById('chargerResult').style.display = 'none';
+    
+    if (brand && chargerData[brand]) {
+        typeGroup.style.display = 'block';
+        
+        Object.keys(chargerData[brand].types).forEach(type => {
+            const option = document.createElement('option');
+            option.value = type;
+            option.textContent = type;
+            typeSelect.appendChild(option);
+        });
+    } else {
+        typeGroup.style.display = 'none';
+    }
+}
+
+
+function updateChargerModels() {
+    const brand = document.getElementById('chargerBrand').value;
+    const type = document.getElementById('chargerType').value;
+    const modelGroup = document.getElementById('chargerModelGroup');
+    const modelSelect = document.getElementById('chargerModel');
+    
+
+    modelSelect.innerHTML = '<option value="">请选择型号</option>';
+    document.getElementById('chargerResult').style.display = 'none';
+    
+    if (brand && type && chargerData[brand].types[type]) {
+        modelGroup.style.display = 'block';
+        
+        chargerData[brand].types[type].forEach(item => {
+            const option = document.createElement('option');
+            option.value = item.model;
+            option.textContent = item.model;
+            modelSelect.appendChild(option);
+        });
+    } else {
+        modelGroup.style.display = 'none';
+    }
+}
+
+function checkChargerCompatibility() {
+    const brand = document.getElementById('chargerBrand').value;
+    const type = document.getElementById('chargerType').value;
+    const model = document.getElementById('chargerModel').value;
+    const resultDiv = document.getElementById('chargerResult');
+    const compatibilityDiv = document.getElementById('chargerCompatibility');
+    const noteDiv = document.getElementById('chargerNote');
+    
+    if (!brand || !type || !model) {
+        alert('请选择完整的充电器信息');
+        return;
+    }
+    
+
+    const chargerInfo = chargerData[brand].types[type].find(item => item.model === model);
+    
+    if (chargerInfo) {
+        resultDiv.style.display = 'block';
+        
+        compatibilityDiv.innerHTML = `
+            <p><strong>兼容性：</strong><span class="${chargerInfo.compatible ? 'compatible' : 'incompatible'}">${chargerInfo.compatible ? '兼容' : '不兼容'}</span></p>
+        `;
+        
+
+        if (chargerInfo.note && chargerInfo.note.trim() !== '') {
+            noteDiv.innerHTML = `<strong>备注：</strong>${chargerInfo.note}`;
+            noteDiv.style.display = 'block';
+        } else {
+
+            noteDiv.style.display = 'none';
+        }
+    }
+}
+
+        function checkCharger() {
+            const product = document.getElementById('chargerProduct').value;
+            const resultDiv = document.getElementById('chargerResult');
+            const infoDiv = document.getElementById('chargerInfo');
+            const compatibleDiv = document.getElementById('chargerCompatible');
+            
+            if (!product) {
+                alert('请选择产品');
+                return;
+            }
+            
+            resultDiv.style.display = 'block';
+            
+            const data = chargerData[product];
+            
+            if (data) {
+                infoDiv.innerHTML = `<strong>${data.name}：</strong>${data.info}`;
+                
+                let compatibleHtml = '<strong>兼容的充电器：</strong><ul>';
+                data.compatible.forEach(charger => {
+                    compatibleHtml += `<li>${charger}</li>`;
+                });
+                compatibleHtml += '</ul>';
+                
+                compatibleDiv.innerHTML = compatibleHtml;
+            } else {
+                infoDiv.innerHTML = '<strong>未找到该产品的充电器信息</strong>';
+                compatibleDiv.innerHTML = '';
+            }
+        }
+
+
+function updateMicModels() {
+    const brand = document.getElementById('micBrand').value;
+    const modelGroup = document.getElementById('micModelGroup');
+    const modelSelect = document.getElementById('micModel');
+    
+
+    modelSelect.innerHTML = '<option value="">请选择型号</option>';
+    document.getElementById('micResult').style.display = 'none';
+    
+    if (brand && microphoneData.osmo360.brands[brand]) {
+        modelGroup.style.display = 'block';
+        
+        microphoneData.osmo360.brands[brand].forEach(item => {
+            const option = document.createElement('option');
+            option.value = item.model;
+            option.textContent = item.model;
+            modelSelect.appendChild(option);
+        });
+    } else {
+        modelGroup.style.display = 'none';
+    }
+}
+
+
+function checkMicCompatibility() {
+    const brand = document.getElementById('micBrand').value;
+    const model = document.getElementById('micModel').value;
+    const resultDiv = document.getElementById('micResult');
+    const compatibilityDiv = document.getElementById('micCompatibility');
+    
+    if (!brand || !model) {
+        alert('请选择品牌和型号');
+        return;
+    }
+    
+
+    const micInfo = microphoneData.osmo360.brands[brand].find(item => item.model === model);
+    
+    if (micInfo) {
+        resultDiv.style.display = 'block';
+        
+        compatibilityDiv.innerHTML = `
+            <table class="bitrate-table" style="margin-top: 20px;">
+                <thead>
+                    <tr>
+                        <th>品牌</th>
+                        <th>型号</th>
+                        <th>兼容情况</th>
+                        <th>备注</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>${brand}</td>
+                        <td>${model}</td>
+                        <td><span class="${micInfo.compatible ? 'compatible' : 'incompatible'}">${micInfo.compatible ? '√' : '×'}</span></td>
+                        <td>${micInfo.note || '-'}</td>
+                    </tr>
+                </tbody>
+            </table>
+        `;
+    }
+}
+
+
+
+        document.addEventListener('click', function(event) {
+            if (!event.target.matches('#accessoryInput')) {
+                document.getElementById('accessoryList').style.display = 'none';
+            }
+        });
+
+
+        window.onload = function() {
+
+            document.querySelector('.tab.active').click();
+        };
+    </script>
+</body>
+</html>
